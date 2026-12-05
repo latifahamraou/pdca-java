@@ -28,6 +28,9 @@ public class TaskManager {
 
     // BUG : division par zéro si la liste est vide
     public int completionRate() {
+        if (tasks.isEmpty()) {
+            return 0;
+        }
         int done = 0;
         for (Task t : tasks) {
             if (t.isDone()) { done++; }

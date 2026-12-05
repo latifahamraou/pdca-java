@@ -1,8 +1,11 @@
 # Journal des cycles PDCA
 
 ## Cycle 0 : état initial (tag `cycle-0`)
-- **Check** : pipeline rouge. Couverture ≈ 30 %, urgencyScore à complexité 13.
-- **Diagnostic** : tests insuffisants, méthode trop complexe, bug sur liste vide, duplication.
+- **Check** : pipeline rouge. Couverture 33 % pour un seuil de 80 % (JaCoCo).
+  Checkstyle n'est pas encore atteint : le build s'arrête avant.
+- **Diagnostic** : tests insuffisants, urgencyScore trop complexe (13), bug probable
+  sur liste vide, duplication entre exportCsv et exportText.
+
 
 ## Cycle 1 : couverture (tag `cycle-1`)
 - **Plan** : couverture ≥ 80 %, complexité ≤ 10.
