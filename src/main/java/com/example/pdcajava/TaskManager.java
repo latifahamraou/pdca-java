@@ -26,55 +26,72 @@ public class TaskManager {
         return false;
     }
 
-    // BUG : division par zéro si la liste est vide
+    // Cycle 1 : correction du bug sur liste vide
     public int completionRate() {
         if (tasks.isEmpty()) {
             return 0;
         }
         int done = 0;
         for (Task t : tasks) {
-            if (t.isDone()) { done++; }
+            if (t.isDone()) {
+                done++;
+            }
         }
         return done * 100 / tasks.size();
     }
 
-    // DÉFAUT : complexité cyclomatique trop élevée (13)
+    // Cycle 2 : méthode découpée (complexité 13 -> 2)
     public int urgencyScore(Task t, LocalDate today) {
-        if (t.isDone()) { return 0; }
-        int score = 0;
-        if (t.getPriority() == 5) { score += 50; }
-        else if (t.getPriority() == 4) { score += 40; }
-        else if (t.getPriority() == 3) { score += 30; }
-        else if (t.getPriority() == 2) { score += 20; }
-        else { score += 10; }
-        if (t.getDueDate() != null) {
-            long days = ChronoUnit.DAYS.between(today, t.getDueDate());
-            if (days < 0) { score += 40; }
-            else if (days == 0) { score += 30; }
-            else if (days <= 2) { score += 20; }
-            else if (days <= 7) { score += 10; }
+        if (t.isDone()) {
+            return 0;
         }
-        if ("work".equals(t.getCategory())) { score += 5; }
-        else if ("health".equals(t.getCategory())) { score += 8; }
-        return score;
+        return priorityPoints(t.getPriority())
+                + duePoints(t.getDueDate(), today)
+                + categoryPoints(t.getCategory());
     }
 
-    // DÉFAUT : code dupliqué entre exportCsv et exportText
-    public String exportCsv() {
-        StringBuilder sb = new StringBuilder();
-        for (Task t : tasks) {
-            sb.append(t.getTitle()).append(";")
-                    .append(t.getPriority()).append(";")
-                    .append(t.isDone() ? "done" : "todo").append("\n");
+    private int priorityPoints(int priority) {
+        return (priority >= 2 && priority <= 5) ? priority * 10 : 10;
+    }
+
+    private int duePoints(LocalDate dueDate, LocalDate today) {
+        if (dueDate == null) {
+            return 0;
         }
-        return sb.toString();
+        long days = ChronoUnit.DAYS.between(today, dueDate);
+        if (days < 0) {
+            return 40;
+        }
+        if (days == 0) {
+            return 30;
+        }
+        if (days <= 2) {
+            return 20;
+        }
+        return days <= 7 ? 10 : 0;
+    }
+
+    private int categoryPoints(String category) {
+        if ("work".equals(category)) {
+            return 5;
+        }
+        return "health".equals(category) ? 8 : 0;
+    }
+
+    // Cycle 2 : duplication supprimée, un seul format paramétré
+    public String exportCsv() {
+        return export(";");
     }
 
     public String exportText() {
+        return export(" - ");
+    }
+
+    private String export(String separator) {
         StringBuilder sb = new StringBuilder();
         for (Task t : tasks) {
-            sb.append(t.getTitle()).append(" - ")
-                    .append(t.getPriority()).append(" - ")
+            sb.append(t.getTitle()).append(separator)
+                    .append(t.getPriority()).append(separator)
                     .append(t.isDone() ? "done" : "todo").append("\n");
         }
         return sb.toString();
